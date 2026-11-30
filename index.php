@@ -1,0 +1,43 @@
+
+<?php
+require_once __DIR__ . "/class/Database.php";
+require_once __DIR__ . "/class/Form.php";
+
+session_start();
+
+$path = isset($_GET["route"])
+    ? trim($_GET["route"], "/")
+    : "artikel/index";
+
+$segments = array_values(
+    array_filter(explode("/", $path))
+);
+
+$module = $segments[0] ?? "artikel";
+$page = $segments[1] ?? "index";
+
+
+$routes = [
+    "artikel/index"  => __DIR__ . "/module/artikel/index.php",
+    "artikel/tambah" => __DIR__ . "/module/artikel/tambah.php",
+    "artikel/ubah"   => __DIR__ . "/module/artikel/ubah.php",
+    "artikel/hapus"  => __DIR__ . "/module/artikel/hapus.php",
+    "user/index"     => __DIR__ . "/module/user/index.php",
+    "user/tambah"    => __DIR__ . "/module/user/tambah.php",
+    "user/hapus"     => __DIR__ . "/module/user/hapus.php"
+];
+
+
+$routeKey = $module . "/" . $page;
+
+include __DIR__ . "/template/header.php";
+
+if (isset($routes[$routeKey])) {
+    require $routes[$routeKey];
+} else {
+    http_response_code(404);
+    echo "<h2>404 - Modul atau halaman tidak ditemukan</h2>";
+}
+
+include __DIR__ . "/template/footer.php";
+?>
